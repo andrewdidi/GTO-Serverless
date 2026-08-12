@@ -1,0 +1,11 @@
+.git
+.github
+*.md
+*.gguf
+models/**
+!models/.gitkeep
+config/config.env
+__pycache__
+.DS_Store
+.env
+*.log

@@ -1,0 +1,15 @@
+# GTO-Serverless
+
+config/config.env
+models/*
+!models/.gitkeep
+*.gguf
+.cache/
+__pycache__/
+.DS_Store
+._*
+*.log
+.env
+
+._*
+__pycache__/
