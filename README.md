@@ -13,7 +13,7 @@
 
 ## 镜像
 
-推送到 GHCR（需本目录单独 GitHub 仓库 + Actions）：
+推送到 GHCR（仓库：https://github.com/andrewdidi/GTO-Serverless）：
 
 ```text
 ghcr.io/andrewdidi/gto-serverless:latest
@@ -25,6 +25,23 @@ ghcr.io/andrewdidi/gto-serverless:latest
 cd Backend/GTO-Serverless
 docker build -t gto-serverless:cuda .
 ```
+
+### 拉镜像失败 `IMAGE_AUTH_ERROR` / `denied`
+
+常见原因与处理：
+
+1. **镜像尚未构建**（最常见）  
+   - 先推代码到 GitHub，等 Actions **Build and push Docker image** 成功（约 3–5 分钟）。  
+   - 查看：https://github.com/andrewdidi/GTO-Serverless/actions
+
+2. **GHCR 包为私有**  
+   - GitHub → 你的头像 → **Packages** → `gto-serverless` → **Package settings** → **Change visibility → Public**  
+   - 或 RunPod Endpoint → **Registry credentials**：用户名 `andrewdidi`，密码为 GitHub PAT（勾选 `read:packages`）。
+
+3. **镜像名错误**  
+   - 必须为：`ghcr.io/andrewdidi/gto-serverless:latest`（全小写，无多余路径）。
+
+修复后：RunPod Endpoint **Edit → Redeploy**（或 Save 触发重新拉取）。
 
 ## RunPod 部署
 
