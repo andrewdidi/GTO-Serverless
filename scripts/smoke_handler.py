@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from handler import normalize_chat_body  # noqa: E402
+from input_normalize import normalize_chat_body  # noqa: E402
 
 
 def main() -> int:
@@ -42,6 +42,10 @@ def main() -> int:
 
     body3 = normalize_chat_body({"prompt": "hello", "max_tokens": 16})
     assert body3["messages"][0]["content"] == "hello"
+
+    # rp_handler 须含 runpod.serverless.start（RunPod Git 扫描）
+    rp = (ROOT / "rp_handler.py").read_text(encoding="utf-8")
+    assert "runpod.serverless.start" in rp
 
     print("OK smoke_handler normalize")
     return 0

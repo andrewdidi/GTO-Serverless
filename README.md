@@ -28,24 +28,26 @@ docker build -t gto-serverless:cuda .
 
 ### 拉镜像失败 `IMAGE_AUTH_ERROR` / `denied`
 
-常见原因与处理：
+1. 先等 GitHub Actions 构建成功：https://github.com/andrewdidi/GTO-Serverless/actions  
+2. GHCR 包设为 **Public**，或 Endpoint 填 Registry credentials（PAT `read:packages`）  
+3. 镜像名：`ghcr.io/andrewdidi/gto-serverless:latest`  
+4. 修复后 **Redeploy** Endpoint
 
-1. **镜像尚未构建**（最常见）  
-   - 先推代码到 GitHub，等 Actions **Build and push Docker image** 成功（约 3–5 分钟）。  
-   - 查看：https://github.com/andrewdidi/GTO-Serverless/actions
+### 黄色警告 `Could not find runpod.serverless.start()`
 
-2. **GHCR 包为私有**  
-   - GitHub → 你的头像 → **Packages** → `gto-serverless` → **Package settings** → **Change visibility → Public**  
-   - 或 RunPod Endpoint → **Registry credentials**：用户名 `andrewdidi`，密码为 GitHub PAT（勾选 `read:packages`）。
+RunPod 在 **Import Git Repository** 时会静态扫描仓库，须根目录有 `rp_handler.py` 且含模块级：
 
-3. **镜像名错误**  
-   - 必须为：`ghcr.io/andrewdidi/gto-serverless:latest`（全小写，无多余路径）。
+```python
+runpod.serverless.start({"handler": handler})
+```
 
-修复后：RunPod Endpoint **Edit → Redeploy**（或 Save 触发重新拉取）。
+本仓库已提供 `rp_handler.py`。推送最新 `main` 后刷新 Endpoint 配置页，警告应消失。
+
+若只用 **Docker 镜像** 部署、不绑 Git 构建，该提示可忽略（不影响 Worker 运行）。
 
 ## RunPod 部署
 
-1. **Serverless → New Endpoint → Docker image**（不要 Import Git 当普通 Web 服务）
+1. **Serverless → New Endpoint → Docker image**（推荐；或 Import Git + 本仓库 `main`）
 2. Container image：`ghcr.io/andrewdidi/gto-serverless:latest`
 3. GPU：建议 24GB+（Qwen3.5-9B Q4）
 4. **Network Volume** 挂到 `/runpod-volume`（或 `/models`），并设：
@@ -100,8 +102,10 @@ GTO_OPENAI_BASE_URL=
 ```
 GTO-Serverless/
 ├── Dockerfile
-├── start_worker.sh      # 模型 → llama-server → handler
-├── handler.py           # runpod.serverless.start
+├── start_worker.sh      # 模型 → llama-server → rp_handler
+├── rp_handler.py        # RunPod 入口（含 serverless.start）
+├── handler.py           # 业务 handler
+├── input_normalize.py
 ├── requirements.txt
 ├── config/config.env.example
 ├── runpod.env.example

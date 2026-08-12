@@ -144,4 +144,4 @@ done
 
 log "starting RunPod serverless handler"
 cd "$ROOT"
-exec python3 -u handler.py
+exec python3 -u rp_handler.py

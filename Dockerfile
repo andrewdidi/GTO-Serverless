@@ -23,6 +23,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 WORKDIR /gto
 COPY start_worker.sh /gto/start_worker.sh
 COPY handler.py /gto/handler.py
+COPY input_normalize.py /gto/input_normalize.py
+COPY rp_handler.py /gto/rp_handler.py
 COPY requirements.txt /gto/requirements.txt
 COPY scripts /gto/scripts
 COPY config/config.env.example /gto/config/config.env.example
